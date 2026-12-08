@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px;
+    height: 510px;
+    overflow: hidden;
+    background: #EAE4D8;
+    font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    position: relative;
+    width: 1200px;
+    height: 510px;
+    background:
+      radial-gradient(circle at 72% 48%, rgba(255, 251, 242, 0.75) 0%, rgba(234, 228, 216, 0) 58%),
+      linear-gradient(135deg, #F2EDE3 0%, #E7E0D2 55%, #DDD5C4 100%);
+    overflow: hidden;
+  }
+  /* Architectural drafting grid */
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(23, 88, 80, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 88, 80, 0.06) 1px, transparent 1px),
+      linear-gradient(to right, rgba(23, 88, 80, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 88, 80, 0.025) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    pointer-events: none;
+  }
+  /* Subtle architectural frame */
+  .frame {
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(23, 88, 80, 0.16);
+    pointer-events: none;
+  }
+  .corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: rgba(23, 88, 80, 0.45);
+    border-style: solid;
+  }
+  .c-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+  .c-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+  .c-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+  .c-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+
+  /* Left editorial column */
+  .left {
+    position: absolute;
+    left: 54px;
+    top: 46px;
+    width: 495px;
+    bottom: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 3;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #175850;
+    background: rgba(255, 253, 248, 0.85);
+    border: 1px solid rgba(23, 88, 80, 0.22);
+    padding: 7px 14px;
+    border-radius: 999px;
+    width: fit-content;
+    box-shadow: 0 2px 8px rgba(23, 88, 80, 0.06);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .dot-teal { background: #175850; }
+  .dot-red { background: #B5503A; }
+  .dot-gold { background: #D8A94E; }
+
+  .headline-wrap {
+    margin-top: 8px;
+  }
+  .eyebrow {
+    font-size: 22px;
+    font-weight: 600;
+    color: #5C5347;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: "Songti SC", "STSong", "PingFang SC", serif;
+    font-size: 58px;
+    font-weight: 900;
+    line-height: 1.16;
+    color: #1F2421;
+    letter-spacing: -0.01em;
+  }
+  .highlight-teal {
+    color: #155850;
+  }
+  .highlight-red {
+    color: #B44D36;
+  }
+  .suite-row {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .suite-pill {
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .pill-3601 {
+    background: #175850;
+    color: #F7F4EC;
+  }
+  .pill-3602 {
+    background: #B5503A;
+    color: #F7F4EC;
+  }
+  .pill-meta {
+    background: rgba(31, 36, 33, 0.07);
+    color: #3E3A34;
+    font-family: "PingFang SC", sans-serif;
+    font-weight: 500;
+  }
+
+  .sub {
+    margin-top: 18px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #4A443B;
+    font-weight: 500;
+  }
+
+  .footer-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(31, 36, 33, 0.12);
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 12px;
+    color: #6B6256;
+    letter-spacing: 0.06em;
+  }
+  .footer-bar span.sep {
+    color: rgba(23, 88, 80, 0.35);
+  }
+
+  /* Right 3D model hero */
+  .model-stage {
+    position: absolute;
+    right: 16px;
+    top: 10px;
+    width: 720px;
+    height: 490px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .model-img {
+    width: 700px;
+    height: auto;
+    filter: drop-shadow(0 24px 28px rgba(45, 38, 28, 0.18));
+    transform: translate(12px, 12px) scale(1.03);
+  }
+
+  /* Blueprint callout tags */
+  .tag {
+    position: absolute;
+    z-index: 4;
+    background: rgba(255, 253, 248, 0.92);
+    border: 1px solid rgba(31, 36, 33, 0.16);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #242926;
+    box-shadow: 0 6px 18px rgba(31, 36, 33, 0.09);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .tag-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tag-3601 {
+    top: 46px;
+    left: 552px;
+  }
+  .tag-3602 {
+    top: 46px;
+    right: 36px;
+  }
+  .tag-balcony {
+    bottom: 28px;
+    right: 36px;
+  }
+  .scale-mark {
+    position: absolute;
+    top: 24px;
+    right: 36px;
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 11px;
+    color: rgba(23, 88, 80, 0.52);
+    letter-spacing: 0.1em;
+    z-index: 3;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="grid"></div>
+    <div class="frame"></div>
+    <div class="corner c-tl"></div>
+    <div class="corner c-tr"></div>
+    <div class="corner c-bl"></div>
+    <div class="corner c-br"></div>
+
+    <div class="scale-mark">IP246 · WEBGL / THREE.JS · V4</div>
+
+    <div class="left">
+      <div class="kicker">
+        <span class="dots">
+          <span class="dot dot-teal"></span>
+          <span class="dot dot-red"></span>
+          <span class="dot dot-gold"></span>
+        </span>
+        <span>AI + THREE.JS · 3D 复刻</span>
+      </div>
+
+      <div class="headline-wrap">
+        <div class="eyebrow">用代码重回那个夏天</div>
+        <h1>把<span class="highlight-teal">爱情公寓</span><br/>搬进浏览器</h1>
+        <div class="suite-row">
+          <span class="suite-pill pill-3601">3601</span>
+          <span class="suite-pill pill-3602">3602</span>
+          <span class="suite-pill pill-meta">双套间第四版精修</span>
+        </div>
+        <div class="sub">
+          从 IP246 手绘底图到 14 个房间特写机位<br/>
+          点开网页就能进客厅漫游，还支持导出 GLB
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <span>3601 墨绿客厅</span>
+        <span class="sep">·</span>
+        <span>3602 黑白格厨房</span>
+        <span class="sep">·</span>
+        <span>WASD 自由漫游</span>
+      </div>
+    </div>
+
+    <div class="model-stage">
+      <img class="model-img" src="file:///Users/jamesenh/projects/爱情公寓建模/images/model/01-overview-cutout.png" alt="3601 and 3602 3D Model" />
+    </div>
+
+    <div class="tag tag-3601">
+      <span class="tag-dot" style="background:#175850;"></span>
+      3601 · 折角厨房 & 照片墙楼梯
+    </div>
+    <div class="tag tag-3602">
+      <span class="tag-dot" style="background:#B5503A;"></span>
+      3602 · 关谷画室 & 黑白格餐厨
+    </div>
+    <div class="tag tag-balcony">
+      <span class="tag-dot" style="background:#D8A94E;"></span>
+      连通双套间的标志性外阳台
+    </div>
+  </div>
+</body>
+</html>
