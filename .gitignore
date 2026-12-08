@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.vite/
+
+# Cloudflare / Wrangler & environment files
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Large external reference materials & binary archives (kept locally, ~191MB)
+references/
+*.zip
+*.glb
+
+# OS, editor & logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>爱情公寓 · 双套间第四版（房间精修）</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="stage" aria-label="可旋转三维双套间模型"></div>
+    <div id="overlay" hidden>
+      <img
+        id="sheet"
+        alt="IP246 第一季双套间民间手绘原图"
+        src="./assets/ip246-floorplan.jpg"
+      />
+    </div>
+    <header>
+      <h1>爱情公寓<small>3601 与 3602 · 第四版房间精修</small></h1>
+      <button id="export">导出 GLB</button>
+    </header>
+    <footer>
+      <div id="controls" hidden>
+        <label><input id="toggle" type="checkbox" /> IP246 原始底图</label
+        ><label id="mix-label" hidden
+          >叠加 <input id="mix" type="range" min="0" max="100" value="55" />
+          <output>55%</output></label
+        >
+      </div>
+      <nav aria-label="场景机位">
+        <button data-view="overview">双套间总览</button>
+        <button data-view="one">3601</button>
+        <button data-view="two">3602</button>
+        <button data-view="junction">阳台与楼梯</button>
+        <button data-view="plan">俯视对图</button>
+        <button data-view="walk">自由漫游</button>
+        <select id="room-select" aria-label="房间特写机位">
+          <option value="">房间特写…</option>
+          <optgroup label="3601 套间">
+            <option value="r3601_living">3601 · 客厅全景</option>
+            <option value="r3601_kitchen">3601 · 餐厅与折角厨房</option>
+            <option value="r3601_alcove">3601 · 过厅与壁龛</option>
+            <option value="r3601_xiaoxian">3601 · 曾小贤卧室</option>
+            <option value="r3601_bath">3601 · 卫生间</option>
+            <option value="r3601_storage">3601 · 杂物间</option>
+            <option value="r3601_rear">3601 · 后部架高私区</option>
+          </optgroup>
+          <optgroup label="3602 套间">
+            <option value="r3602_living">3602 · 客厅与玄关</option>
+            <option value="r3602_kitchen">3602 · 餐厨区</option>
+            <option value="r3602_corridor">3602 · 卧室内廊</option>
+            <option value="r3602_ziqiao">3602 · 吕子乔卧室</option>
+            <option value="r3602_guangu">3602 · 关谷画室</option>
+            <option value="r3602_bath">3602 · 卫生间</option>
+            <option value="r3602_meijia">3602 · 陈美嘉卧室</option>
+          </optgroup>
+        </select>
+      </nav>
+      <p id="caption"></p>
+    </footer>
+    <div id="status" role="status">正在载入模型…</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
